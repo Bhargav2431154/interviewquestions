@@ -1,0 +1,41 @@
+{
+  "development": {
+    "allowedOrigins": [
+      "http://localhost:4200",
+      "http://127.0.0.1:4200"
+    ],
+    "allowedMethods": [
+      "GET",
+      "POST",
+      "PUT",
+      "DELETE",
+      "OPTIONS"
+    ],
+    "allowedHeaders": [
+      "Content-Type",
+      "Authorization",
+      "X-Requested-With",
+      "Accept",
+      "Origin"
+    ],
+    "allowCredentials": true,
+    "maxAge": 3600
+  },
+  "production": {
+    "allowedOrigins": [
+      "https://your-production-domain.com"
+    ],
+    "allowedMethods": [
+      "GET",
+      "POST",
+      "PUT",
+      "DELETE"
+    ],
+    "allowedHeaders": [
+      "Content-Type",
+      "Authorization"
+    ],
+    "allowCredentials": true,
+    "maxAge": 86400
+  }
+}

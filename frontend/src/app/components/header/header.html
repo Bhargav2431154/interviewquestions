@@ -1,0 +1,67 @@
+<header class="main-header">
+  <div class="header-container">
+    <div class="header-content">
+
+      <!-- Logo Section -->
+      <div class="logo-section">
+        <a routerLink="/home" class="logo-link">
+          <i class="bi bi-bag-check-fill"></i>
+          <span class="fw-bold fs-3">MyStore</span>
+        </a>
+      </div>
+
+      <!-- Navigation -->
+      <nav *ngIf="router.url === '/home'" class="main-nav">
+        <ul class="nav-list">
+          <li><a routerLink="/new-arrivals" class="nav-link">New Arrivals</a></li>
+          <li><a routerLink="/sale" class="nav-link">Sale</a></li>
+          <li><a routerLink="/deals-of-the-day" class="nav-link">Deal of the Day</a></li>
+          <li><a routerLink="/aboutus" class="nav-link">About Us</a></li>
+          <li><a routerLink="/contact-us" class="nav-link">Contact Us</a></li>
+        </ul>
+      </nav>
+
+      <!-- Right Section -->
+      <div class="header-actions">
+        <button *ngIf="router.url === '/landing-page'" routerLink="/register" class="btn btn-primary">
+          Sign Up
+        </button>
+
+        <div *ngIf="router.url === '/home'" class="user-section">
+          <div *ngIf="currentUser" class="cart-logout-section">
+            <a routerLink="/home/cart" class="cart-link">
+              <i class="bi bi-cart2"></i>
+              <span class="cart-count">{{ cartCount }}</span>
+            </a>
+          </div>
+          <div *ngIf="!currentUser" class="auth-buttons">
+            <a routerLink="/login" class="btn btn-secondary">Login</a>
+            <a routerLink="/register" class="btn btn-primary">Register</a>
+          </div>
+        </div>
+
+        <div *ngIf="router.url !== '/landing-page' && currentUser" class="user-dropdown-container">
+          <button class="user-greeting" (click)="toggleUserDropdown()">
+            <span>Hi, {{ currentUser.username }}</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div *ngIf="showUserDropdown" class="user-dropdown" (mouseleave)="hideUserDropdown()">
+            <a routerLink="/profile" class="dropdown-item" (click)="hideUserDropdown()">
+              <i class="bi bi-person"></i>
+              <span>My Profile</span>
+            </a>
+            <a routerLink="/order-history" class="dropdown-item" (click)="hideUserDropdown()">
+              <i class="bi bi-clock-history"></i>
+              <span>Order History</span>
+            </a>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item logout-item" (click)="logout()">
+              <i class="bi bi-box-arrow-right"></i>
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

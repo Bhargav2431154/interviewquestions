@@ -1,0 +1,80 @@
+<!-- Category Navigation -->
+<div class="bg-gradient-to-r from-gray-50 to-blue-50 border-b border-gray-100 shadow-sm">
+  <div class="max-w-screen-xl mx-auto px-6 py-3">
+    <nav class="animate-fade-in">
+      <ul class="flex justify-center space-x-8 text-sm font-medium">
+        <li>
+          <a [routerLink]="['/products-page']" 
+             class="flex items-center space-x-2 px-4 py-2 rounded-lg text-gray-700 hover:text-blue-600 hover:bg-white transition-all duration-200 group">
+            <i class="bi bi-person-workspace text-blue-500 group-hover:scale-110 transition-transform"></i>
+            <span>Shirts</span>
+          </a>
+        </li>
+        <li>
+          <a [routerLink]="['/products-page']" 
+             class="flex items-center space-x-2 px-4 py-2 rounded-lg text-gray-700 hover:text-green-600 hover:bg-white transition-all duration-200 group">
+            <i class="bi bi-person text-green-500 group-hover:scale-110 transition-transform"></i>
+            <span>T-Shirts</span>
+          </a>
+        </li>
+        <li>
+          <a [routerLink]="['/products-page']" 
+             class="flex items-center space-x-2 px-4 py-2 rounded-lg text-gray-700 hover:text-purple-600 hover:bg-white transition-all duration-200 group">
+            <i class="bi bi-person-standing text-purple-500 group-hover:scale-110 transition-transform"></i>
+            <span>Trousers</span>
+          </a>
+        </li>
+        <li>
+          <a [routerLink]="['/products-page']" 
+             class="flex items-center space-x-2 px-4 py-2 rounded-lg text-gray-700 hover:text-orange-600 hover:bg-white transition-all duration-200 group">
+            <i class="bi bi-gem text-orange-500 group-hover:scale-110 transition-transform"></i>
+            <span>Accessories</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<!-- Hero Banner -->
+<div class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white py-12 animate-fade-in">
+  <div class="max-w-screen-xl mx-auto px-6">
+    <div class="flex flex-col lg:flex-row items-center justify-between">
+      <div class="lg:w-2/3 mb-8 lg:mb-0">
+        <h1 class="text-3xl lg:text-5xl font-bold leading-tight mb-4">
+          The best way to shop
+          <span class="block text-yellow-300">what you love.</span>
+        </h1>
+        <p class="text-xl text-blue-100 mb-6 max-w-2xl">
+          Discover premium fashion, exclusive deals, and trending styles all in one place.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4">
+          <a [routerLink]="['/products-page']" class="btn bg-white text-blue-600 hover:bg-gray-100 px-8 py-3 hover-lift">
+            <i class="bi bi-search mr-2"></i>
+            Explore Collection
+          </a>
+          <a [routerLink]="['/deals-of-the-day']" class="btn bg-yellow-500 text-gray-900 hover:bg-yellow-400 px-8 py-3 hover-lift">
+            <i class="bi bi-lightning mr-2"></i>
+            Today's Deals
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:w-1/3 text-center lg:text-right">
+        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
+          <div class="flex items-center justify-center lg:justify-end space-x-2 mb-3">
+            <i class="bi bi-headset text-yellow-300 text-2xl"></i>
+            <h3 class="text-xl font-semibold">Need Help?</h3>
+          </div>
+          <p class="text-blue-100 mb-4">
+            Our style experts are here to help you find the perfect look.
+          </p>
+          <a [routerLink]="['/contact-us']" class="btn btn-secondary text-sm px-6 py-2 hover-lift">
+            <i class="bi bi-chat-dots mr-2"></i>
+            Get Style Advice
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
