@@ -71,7 +71,7 @@
         </button>
       </div>
     </div>
-    
+
     <div class="table-container">
       <table class="sales-table">
         <thead>
@@ -88,11 +88,11 @@
         </thead>
         <tbody>
           <tr *ngFor="let order of orders">
-            <td><strong>{{ order.id.substring(0, 12) }}...</strong></td>
-            <td>{{ order.customerInfo?.name || 'N/A' }}</td>
-            <td>{{ order.items?.length || 0 }} items</td>
+            <td><strong>{{ order.orderId?.substring(0, 12) || order.id }}...</strong></td>
+            <td>User {{ order.userId }}</td>
+            <td>{{ order.orderItems?.length || 0 }} items</td>
             <td><strong style="color: #10b981;">₹{{ order.totalAmount }}</strong></td>
-            <td>{{ formatDate(order.orderDate) }}</td>
+            <td>{{ formatDate(order.createdAt) }}</td>
             <td>
               <span class="status-badge" [class]="getStatusClass(order.status || 'pending')">
                 {{ order.status || 'pending' }}
@@ -100,39 +100,48 @@
             </td>
             <td>
               <div style="min-width: 120px;">
-                <span class="status-badge" [class]="getPaymentStatusClass(order.paymentDetails?.status || 'pending')">
-                  {{ order.paymentDetails?.status || 'pending' }}
+                <span class="status-badge" [class]="getPaymentStatusClass('completed')">
+                  completed
                 </span>
-                <div *ngIf="order.paymentDetails?.method" style="font-size: 0.7rem; color: #6b7280; margin-top: 2px; text-transform: capitalize;">
-                  {{ order.paymentDetails.method }}
+                <div style="font-size: 0.7rem; color: #6b7280; margin-top: 2px; text-transform: capitalize;">
+                  card
                 </div>
               </div>
             </td>
             <td>
               <div style="display: flex; gap: 4px; min-width: 140px;">
-                <!-- Accept/Complete Button -->
-                <button *ngIf="order.status === 'pending'" 
-                        (click)="acceptOrder(order)" 
+                <!-- Accept Button -->
+                <button *ngIf="order.status === 'PENDING'"
+                        (click)="acceptOrderNew(order)"
                         style="background: #10b981; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; flex: 1;">
                   Accept
                 </button>
-                <button *ngIf="order.status === 'processing'" 
-                        (click)="completeOrder(order)" 
-                        style="background: #3b82f6; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; flex: 1;">
-                  Complete
-                </button>
-                
-                <!-- Reject Button (always visible for pending/processing) -->
-                <button *ngIf="order.status === 'pending' || order.status === 'processing'" 
-                        (click)="rejectOrder(order)" 
+
+                <!-- Cancel Button -->
+                <button *ngIf="order.status === 'PENDING'"
+                        (click)="cancelOrder(order)"
                         style="background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; flex: 1;">
-                  Reject
+                  Cancel
+                </button>
+
+                <!-- Mark as Delivered Button -->
+                <button *ngIf="order.status === 'PROCESSING'"
+                        (click)="markAsDelivered(order)"
+                        style="background: #059669; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; flex: 1;">
+                  Mark Delivered
                 </button>
                 
-                <!-- Completed Status -->
-                <span *ngIf="order.status === 'completed'" 
-                      style="background: #10b981; color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.75rem; text-align: center; flex: 1;">
-                  Completed
+                <!-- New Mark as Delivered Button -->
+                <button *ngIf="order.status === 'PROCESSING'"
+                        (click)="markAsDeliveredNew(order)"
+                        style="background: #0d9488; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; flex: 1; margin-left: 4px;">
+                  Deliver (New)
+                </button>
+
+                <!-- Status Display -->
+                <span *ngIf="order.status !== 'PENDING' && order.status !== 'PROCESSING'"
+                      style="background: #6b7280; color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.75rem; text-align: center; flex: 1;">
+                  {{ order.status }}
                 </span>
               </div>
             </td>

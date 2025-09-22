@@ -19,6 +19,8 @@ import { Subscription } from 'rxjs';
 export class OrderHistoryComponent implements OnInit, OnDestroy {
 
   orders: Order[] = [];
+  filteredOrders: Order[] = [];
+  selectedFilter: string = 'all';
   currentUser: User | null = null;
   loading = true;
   error: string | null = null;
@@ -54,6 +56,7 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
     this.ordersSubscription = this.orderService.getOrders().subscribe({
       next: (allOrders) => {
         this.orders = allOrders;
+        this.applyFilter();
         this.loading = false;
       },
       error: (error) => {
@@ -83,6 +86,8 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
           if (response.success) {
             alert('Order cancelled successfully');
             this.loadUserOrders(); // Refresh the orders
+            // Update the filter to show the change immediately
+            setTimeout(() => this.applyFilter(), 100);
           } else {
             alert(response.message || 'Failed to cancel order');
           }
@@ -111,5 +116,126 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
       const details = `Payment Details:\n\nTransaction ID: ${order.paymentDetails.transactionId}\nMethod: ${order.paymentDetails.method}\nStatus: ${order.paymentDetails.status}\nTimestamp: ${new Date(order.paymentDetails.timestamp).toLocaleString()}`;
       alert(details);
     }
+  }
+
+  // Helper method to get display text for order status
+  getStatusDisplayText(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'pending': 'Order Placed',
+      'PENDING': 'Order Placed',
+      'paid': 'Payment Confirmed',
+      'PAID': 'Payment Confirmed',
+      'confirmed': 'Order Accepted',
+      'CONFIRMED': 'Order Accepted',
+      'processing': 'Being Prepared',
+      'PROCESSING': 'Being Prepared',
+      'shipped': 'Shipped',
+      'SHIPPED': 'Shipped',
+      'delivered': 'Delivered',
+      'DELIVERED': 'Delivered',
+      'completed': 'Completed',
+      'COMPLETED': 'Completed',
+      'cancelled': 'Cancelled',
+      'CANCELLED': 'Cancelled',
+      'failed': 'Failed',
+      'FAILED': 'Failed'
+    };
+    return statusMap[status] || status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+  }
+
+  // Helper method to check if order is cancelled
+  isOrderCancelled(status: string): boolean {
+    return ['cancelled', 'CANCELLED', 'failed', 'FAILED'].includes(status);
+  }
+
+  // Helper method to check if order can be cancelled
+  canCancelOrder(status: string): boolean {
+    return ['pending', 'PENDING', 'paid', 'PAID', 'confirmed', 'CONFIRMED'].includes(status);
+  }
+
+  // Helper method to check if order can be reordered
+  canReorder(status: string): boolean {
+    return ['delivered', 'DELIVERED', 'completed', 'COMPLETED'].includes(status);
+  }
+
+  // Method to reorder items
+  reorderItems(order: Order): void {
+    if (confirm('Add these items to your cart again?')) {
+      // Navigate to cart or product pages with the items
+      // This would typically involve adding items back to cart
+      alert('Items will be added to your cart. This feature can be implemented to add items to cart service.');
+    }
+  }
+
+  // Filter methods
+  filterByStatus(filter: string): void {
+    this.selectedFilter = filter;
+    this.applyFilter();
+  }
+
+  private applyFilter(): void {
+    switch (this.selectedFilter) {
+      case 'active':
+        this.filteredOrders = this.orders.filter(order => 
+          ['pending', 'PENDING', 'paid', 'PAID', 'confirmed', 'CONFIRMED', 'processing', 'PROCESSING', 'shipped', 'SHIPPED'].includes(order.status)
+        );
+        break;
+      case 'completed':
+        this.filteredOrders = this.orders.filter(order => 
+          ['delivered', 'DELIVERED', 'completed', 'COMPLETED'].includes(order.status)
+        );
+        break;
+      case 'cancelled':
+        this.filteredOrders = this.orders.filter(order => 
+          ['cancelled', 'CANCELLED', 'failed', 'FAILED'].includes(order.status)
+        );
+        break;
+      default:
+        this.filteredOrders = [...this.orders];
+    }
+  }
+
+  // Count methods for filter buttons
+  getActiveOrdersCount(): number {
+    return this.orders.filter(order => 
+      ['pending', 'PENDING', 'paid', 'PAID', 'confirmed', 'CONFIRMED', 'processing', 'PROCESSING', 'shipped', 'SHIPPED'].includes(order.status)
+    ).length;
+  }
+
+  getCompletedOrdersCount(): number {
+    return this.orders.filter(order => 
+      ['delivered', 'DELIVERED', 'completed', 'COMPLETED'].includes(order.status)
+    ).length;
+  }
+
+  getCancelledOrdersCount(): number {
+    return this.orders.filter(order => 
+      ['cancelled', 'CANCELLED', 'failed', 'FAILED'].includes(order.status)
+    ).length;
+  }
+
+  // Helper method to get status description
+  getStatusDescription(status: string): string {
+    const descriptionMap: { [key: string]: string } = {
+      'pending': 'Your order has been placed and is awaiting confirmation.',
+      'PENDING': 'Your order has been placed and is awaiting confirmation.',
+      'paid': 'Payment received. Order will be processed soon.',
+      'PAID': 'Payment received. Order will be processed soon.',
+      'confirmed': 'Order accepted and will be prepared for shipping.',
+      'CONFIRMED': 'Order accepted and will be prepared for shipping.',
+      'processing': 'Your order is being prepared for shipment.',
+      'PROCESSING': 'Your order is being prepared for shipment.',
+      'shipped': 'Your order is on its way to you.',
+      'SHIPPED': 'Your order is on its way to you.',
+      'delivered': 'Order has been successfully delivered.',
+      'DELIVERED': 'Order has been successfully delivered.',
+      'completed': 'Order completed successfully.',
+      'COMPLETED': 'Order completed successfully.',
+      'cancelled': 'This order has been cancelled.',
+      'CANCELLED': 'This order has been cancelled.',
+      'failed': 'Order processing failed. Please contact support.',
+      'FAILED': 'Order processing failed. Please contact support.'
+    };
+    return descriptionMap[status] || 'Status information not available.';
   }
 }

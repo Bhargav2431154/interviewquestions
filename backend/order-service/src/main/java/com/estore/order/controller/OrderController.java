@@ -103,4 +103,37 @@ public class OrderController {
     public ResponseEntity<String> health() {
         return ResponseEntity.ok("Order Service is running");
     }
+        @GetMapping("/orderdetails/{orderId}")
+        public ResponseEntity<OrderDto> getOrderDetails(@PathVariable String orderId) {
+            try {
+                OrderDto order = orderService.getOrderByOrderId(orderId);
+                return ResponseEntity.ok(order);
+            } catch (Exception e) {
+                return ResponseEntity.notFound().build();
+            }
+        }
+        
+        @DeleteMapping("/{orderId}")
+        public ResponseEntity<String> deleteOrder(@PathVariable String orderId) {
+            try {
+                System.out.println("OrderController: Attempting to delete order: " + orderId);
+                orderService.deleteOrder(orderId);
+                System.out.println("OrderController: Order deleted successfully");
+                return ResponseEntity.ok("Order deleted successfully");
+            } catch (Exception e) {
+                System.out.println("OrderController: Delete failed: " + e.getMessage());
+                e.printStackTrace();
+                return ResponseEntity.badRequest().body("Failed to delete order: " + e.getMessage());
+            }
+        }
+        
+        @GetMapping("/check/{orderId}")
+        public ResponseEntity<String> checkOrder(@PathVariable String orderId) {
+            try {
+                OrderDto order = orderService.getOrderByOrderId(orderId);
+                return ResponseEntity.ok("Order exists: " + order.getOrderId());
+            } catch (Exception e) {
+                return ResponseEntity.notFound().build();
+            }
+        }
 }

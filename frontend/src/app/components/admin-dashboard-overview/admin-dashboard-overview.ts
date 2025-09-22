@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { OrderService } from '../../services/order-service';
+import { AdminService } from '../../services/admin.service';
 import { SharedDataService } from '../../services/shared-data.service';
 
 @Component({
@@ -19,23 +20,31 @@ export class AdminDashboardOverview implements OnInit {
 
   constructor(
     private orderService: OrderService,
+    private adminService: AdminService,
     private sharedDataService: SharedDataService
   ) {}
 
   ngOnInit() {
-    this.orderService.getOrders().subscribe(orders => {
-      this.orders = orders;
-      this.updateStats();
-      this.updateRecentOrders();
+    this.adminService.getAllOrders().subscribe({
+      next: (orders) => {
+        console.log('Admin orders:', orders);
+        this.orders = orders || [];
+        this.updateStats();
+        this.updateRecentOrders();
+        this.updateTopProducts();
+      },
+      error: (error) => {
+        console.error('Failed to load orders:', error);
+        this.orders = [];
+      }
     });
 
     this.products = this.sharedDataService.getProducts();
-    this.updateTopProducts();
   }
 
   private updateStats() {
-    const totalSales = this.orders.reduce((sum, order) => sum + order.totalAmount, 0);
-    const uniqueCustomers = new Set(this.orders.map(order => order.customerInfo.email)).size;
+    const totalSales = this.orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+    const uniqueCustomers = new Set(this.orders.map(order => order.userId)).size;
     
     this.stats = [
       { title: 'Total Sales', value: `₹${totalSales.toLocaleString()}`, change: '+12.5%', icon: '💰', color: 'bg-green-500' },
@@ -47,12 +56,12 @@ export class AdminDashboardOverview implements OnInit {
 
   private updateRecentOrders() {
     this.recentOrders = this.orders
-      .sort((a, b) => new Date(b.orderDate).getTime() - new Date(a.orderDate).getTime())
+      .sort((a, b) => new Date(b.createdAt || b.orderDate).getTime() - new Date(a.createdAt || a.orderDate).getTime())
       .slice(0, 4)
       .map(order => ({
-        id: order.id,
-        customer: order.customerInfo.name,
-        product: order.items[0]?.name || 'Multiple Items',
+        id: order.orderId || order.id,
+        customer: `User ${order.userId}`,
+        product: order.orderItems?.[0]?.productName || 'Multiple Items',
         amount: `₹${order.totalAmount.toLocaleString()}`,
         status: order.status.charAt(0).toUpperCase() + order.status.slice(1)
       }));
@@ -62,14 +71,14 @@ export class AdminDashboardOverview implements OnInit {
     const productSales = new Map();
     
     this.orders.forEach(order => {
-      order.items.forEach((item: any) => {
-        if (productSales.has(item.name)) {
-          const existing = productSales.get(item.name);
+      (order.orderItems || []).forEach((item: any) => {
+        if (productSales.has(item.productName)) {
+          const existing = productSales.get(item.productName);
           existing.sales += item.quantity;
           existing.revenue += item.price * item.quantity;
         } else {
-          productSales.set(item.name, {
-            name: item.name,
+          productSales.set(item.productName, {
+            name: item.productName,
             sales: item.quantity,
             revenue: item.price * item.quantity
           });

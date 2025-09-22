@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { OrderService, Order } from '../../services/order-service';
 import { UserService } from '../../services/user-service';
+import { AdminService } from '../../services/admin.service';
 import { User } from '../../models/user.model';
 
 interface CustomerData {
@@ -29,7 +30,8 @@ export class AdminCustomers implements OnInit {
 
   constructor(
     private orderService: OrderService,
-    private userService: UserService
+    private userService: UserService,
+    private adminService: AdminService
   ) {}
 
   ngOnInit() {
@@ -38,29 +40,32 @@ export class AdminCustomers implements OnInit {
 
   private loadAllCustomersWithStats() {
     this.userService.getAllUsers().subscribe(users => {
-      this.orderService.getOrders().subscribe(orders => {
-        const customerMap = new Map<string, CustomerData>();
+      this.adminService.getAllOrders().subscribe(orders => {
+        const customerMap = new Map<number, CustomerData>();
+        
+        // Initialize all users
         users.forEach(user => {
-          customerMap.set(user.email, {
+          customerMap.set(user.id ?? 0, {
             id: user.id ?? 0,
             name: user.username,
             email: user.email,
             phone: user.phone,
             status: 'Active',
-            joinDate: '', // You can add join date if available in user model
+            joinDate: 'N/A',
             orders: 0,
             totalSpent: 0
           });
         });
-        orders.forEach(order => {
-          if (!order || !order.customerInfo || !order.customerInfo.email) return;
-          const key = order.customerInfo.email;
-          if (customerMap.has(key)) {
-            const customer = customerMap.get(key)!;
+        
+        // Count orders and calculate total spent for each user
+        orders.forEach((order: any) => {
+          if (order && order.userId && customerMap.has(order.userId)) {
+            const customer = customerMap.get(order.userId)!;
             customer.orders += 1;
-            customer.totalSpent += order.totalAmount;
+            customer.totalSpent += Number(order.totalAmount) || 0;
           }
         });
+        
         this.customers = Array.from(customerMap.values());
       });
     });

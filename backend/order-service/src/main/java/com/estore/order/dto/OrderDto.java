@@ -14,6 +14,9 @@ public class OrderDto {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private List<OrderItemDto> orderItems;
+    private String userName;
+    private String userEmail;
+    private String userPhone;
 
     public OrderDto() {}
 
@@ -53,4 +56,13 @@ public class OrderDto {
     
     public List<OrderItemDto> getOrderItems() { return orderItems; }
     public void setOrderItems(List<OrderItemDto> orderItems) { this.orderItems = orderItems; }
+    
+    public String getUserName() { return userName; }
+    public void setUserName(String userName) { this.userName = userName; }
+    
+    public String getUserEmail() { return userEmail; }
+    public void setUserEmail(String userEmail) { this.userEmail = userEmail; }
+    
+    public String getUserPhone() { return userPhone; }
+    public void setUserPhone(String userPhone) { this.userPhone = userPhone; }
 }

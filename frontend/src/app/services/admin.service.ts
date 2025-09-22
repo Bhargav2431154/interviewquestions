@@ -53,7 +53,10 @@ export class AdminService {
   }
 
   updateOrderStatus(orderId: string, status: string): Observable<any> {
-    return this.http.put(`${this.apiUrl}/orders/update-status`, { orderId, status });
+    return this.http.put(`${this.apiUrl}/orders/update-status`, { 
+      orderId: orderId, 
+      status: status 
+    });
   }
 
   getAllProducts(): Observable<any> {
@@ -66,5 +69,25 @@ export class AdminService {
 
   updateProductCategory(productId: number, category: string): Observable<any> {
     return this.http.put(`${this.apiUrl}/products/update-category`, { productId, category });
+  }
+  
+  acceptOrder(orderId: string): Observable<any> {
+    return this.http.put(`${this.apiUrl}/orders/accept/${orderId}`, {});
+  }
+  
+  removeOrder(orderId: string): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/orders/remove/${orderId}`);
+  }
+  
+  deleteOrder(orderId: string): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/orders/${orderId}`);
+  }
+  
+  deleteOrderDirect(orderId: string): Observable<any> {
+    return this.http.delete(`${environment.apiUrl}/orders/${orderId}`);
+  }
+  
+  markOrderAsDelivered(orderId: string): Observable<any> {
+    return this.http.put(`${this.apiUrl}/orders/mark-delivered/${orderId}`, {});
   }
 }

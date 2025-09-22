@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { catchError, retry, map } from 'rxjs/operators';
+import { catchError, retry, map, switchMap } from 'rxjs/operators';
+import { of, forkJoin } from 'rxjs';
 import { ProductListItem } from '../models/product.types';
 import { SharedDataService } from './shared-data.service';
+import { Productservice } from './productservice';
 import { environment } from '../../environments/environment';
 
 export interface PaymentDetails {
@@ -15,7 +17,13 @@ export interface PaymentDetails {
 
 export interface Order {
   id: string;
+  orderId?: string;
+  userId?: number;
+  userName?: string;
+  userEmail?: string;
+  userPhone?: string;
   items: ProductListItem[];
+  orderItems?: any[];
   totalAmount: number;
   customerInfo: {
     name: string;
@@ -25,7 +33,8 @@ export interface Order {
     address: string;
   };
   orderDate: Date;
-  status: 'pending' | 'processing' | 'completed' | 'cancelled';
+  createdAt?: string;
+  status: 'pending' | 'processing' | 'completed' | 'cancelled' | 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'CANCELLED' | 'paid' | 'PAID' | 'confirmed' | 'CONFIRMED' | 'shipped' | 'SHIPPED' | 'delivered' | 'DELIVERED' | 'failed' | 'FAILED';
   paymentDetails?: PaymentDetails;
 }
 
@@ -57,7 +66,7 @@ export class OrderService {
   private paymentOrderSubject = new BehaviorSubject<PaymentOrder | null>(null);
   public paymentOrder$ = this.paymentOrderSubject.asObservable();
 
-  constructor(private http: HttpClient, private sharedDataService: SharedDataService) {}
+  constructor(private http: HttpClient, private sharedDataService: SharedDataService, private productService: Productservice) {}
 
   loadUserOrders(userId: number): void {
     this.http.get<any[]>(`${this.apiUrl}/user/${userId}`)
@@ -70,6 +79,7 @@ export class OrderService {
           // Map backend orderItems to frontend items
           const mappedOrders = (orders || []).map(order => ({
             ...order,
+            id: order.orderId,
             items: (order.orderItems || []).map((item: any) => ({
               id: item.productId,
               name: item.productName,
@@ -226,7 +236,7 @@ export class OrderService {
 
   getOrderDetails(orderId: string): Observable<any> {
     return new Observable(observer => {
-      this.http.get<any>(`${this.apiUrl}/${orderId}`)
+      this.http.get<any>(`${this.apiUrl}/orderdetails/${orderId}`)
         .pipe(
           retry(2),
           catchError(this.handleError.bind(this))
@@ -284,34 +294,69 @@ export class OrderService {
     });
   }
 
-  /**
-   * Fetch a single order by orderId from the backend
-   */
+
   fetchOrderById(orderId: string): Observable<Order> {
     return this.http.get<any>(`${this.apiUrl}/${orderId}`)
       .pipe(
         retry(2),
         catchError(this.handleError.bind(this)),
-        // Map backend orderDto to frontend Order
-        map(order => ({
-          ...order,
-          items: (order.orderItems || []).map((item: any) => ({
-            id: item.productId,
-            name: item.productName,
-            price: item.price,
-            quantity: item.quantity,
-            imageUrl: item.imageUrl || 'assets/default.jpg',
-            rating: item.rating || 0
-          })),
-          customerInfo: {
-            name: order.userName || 'N/A',
-            email: order.userEmail || '',
-            phone: order.userPhone || '',
-            contact: order.userId || '',
-            address: order.userAddress || ''
-          },
-          orderDate: order.createdAt || order.orderDate || new Date(),
-        }))
+        // Get user details and map to frontend Order
+        switchMap(order => {
+          console.log('Backend order response:', order);
+          // Get user details from user service
+          return this.http.get<any>(`${environment.apiUrl}/users/${order.userId}`)
+            .pipe(
+              retry(1),
+              catchError(() => of(null)), // Return null if user service fails
+              switchMap(user => {
+                const orderItems = order.orderItems || [];
+                if (orderItems.length === 0) {
+                  return of({
+                    ...order,
+                    items: [],
+                    customerInfo: {
+                      name: user?.username || `User ${order.userId}`,
+                      email: user?.email || 'Not available',
+                      phone: user?.phone || 'Not available',
+                      contact: user?.phone || `User ID: ${order.userId}`,
+                      address: 'Not available'
+                    },
+                    orderDate: order.createdAt || order.orderDate || new Date(),
+                  });
+                }
+                
+                const productRequests = orderItems.map((item: any) => 
+                  this.productService.getProductById(item.productId).pipe(
+                    catchError(() => of({
+                      id: item.productId,
+                      name: item.productName,
+                      price: item.price,
+                      imageUrl: 'assets/default.jpg',
+                      rating: 0
+                    }))
+                  )
+                );
+                
+                return forkJoin(productRequests).pipe(
+                  map(products => ({
+                    ...order,
+                    items: (products as any[]).map((product: any, index: number) => ({
+                      ...product,
+                      quantity: orderItems[index].quantity
+                    })),
+                    customerInfo: {
+                      name: user?.username || `User ${order.userId}`,
+                      email: user?.email || 'Not available',
+                      phone: user?.phone || 'Not available',
+                      contact: user?.phone || `User ID: ${order.userId}`,
+                      address: 'Not available'
+                    },
+                    orderDate: order.createdAt || order.orderDate || new Date(),
+                  }))
+                );
+              })
+            );
+        })
       );
   }
 

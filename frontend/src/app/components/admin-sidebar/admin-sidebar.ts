@@ -21,7 +21,7 @@ export class AdminSidebar implements OnInit {
     { id: 'products', label: 'Product List', icon: 'products', route: '/admin/products' },
     { id: 'sales', label: 'Sales', icon: 'sales', route: '/admin/sales', showBadge: true },
     { id: 'customers', label: 'Customers', icon: 'customers', route: '/admin/customers' },
-    { id: 'orders', label: 'Orders', icon: 'dashboard', route: '/admin/orders' },
+
     { id: 'logout', label: 'Log out', icon: 'logout', route: '/adminlogin' }
   ];
 

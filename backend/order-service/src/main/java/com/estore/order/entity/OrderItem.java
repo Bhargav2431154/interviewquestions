@@ -2,6 +2,7 @@ package com.estore.order.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.util.List;
 
 @Entity
 @Table(name = "order_items")
@@ -63,6 +64,8 @@ public class OrderItem {
         this.quantity = quantity;
         this.subtotal = price.multiply(BigDecimal.valueOf(quantity));
     }
+
+
     
     public BigDecimal getSubtotal() { return subtotal; }
     public void setSubtotal(BigDecimal subtotal) { this.subtotal = subtotal; }

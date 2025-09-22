@@ -55,4 +55,12 @@ public class UserService {
             .map(user -> new UserResponseDto(user.getId(), user.getUsername(), user.getEmail(), user.getPhone(), user.getGender()))
             .collect(Collectors.toList());
     }
+
+    public UserResponseDto getUserById(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
+        
+        return new UserResponseDto(user.getId(), user.getUsername(), 
+                                 user.getEmail(), user.getPhone(), user.getGender());
+    }
 }

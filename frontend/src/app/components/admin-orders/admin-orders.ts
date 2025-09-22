@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AdminService } from '../../services/admin.service';
-import { Order } from '../../services/order-service';
 
 @Component({
   selector: 'app-admin-orders',
@@ -11,8 +10,8 @@ import { Order } from '../../services/order-service';
   styleUrl: './admin-orders.css'
 })
 export class AdminOrders implements OnInit {
-  orders: Order[] = [];
-  selectedOrder: Order | null = null;
+  orders: any[] = [];
+  selectedOrder: any | null = null;
   loading = true;
   error: string | null = null;
 
@@ -36,7 +35,7 @@ export class AdminOrders implements OnInit {
     });
   }
 
-  viewOrderDetails(order: Order) {
+  viewOrderDetails(order: any) {
     this.selectedOrder = order;
   }
 

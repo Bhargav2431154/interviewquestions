@@ -9,5 +9,4 @@ com\estore\payment\PaymentServiceApplication.class
 com\estore\payment\repository\PaymentRepository.class
 com\estore\payment\service\PaymentService.class
 com\estore\payment\dto\PaymentRequest.class
-com\estore\payment\config\CorsConfig.class
 com\estore\payment\controller\PaymentController.class

@@ -16,10 +16,14 @@ public class AdminOrderController {
     @GetMapping("/all")
     public ResponseEntity<Object> getAllOrders() {
         try {
+            System.out.println("AdminOrderController: Getting all orders...");
             Object orders = orderManagementService.getAllOrders();
+            System.out.println("AdminOrderController: Successfully retrieved orders");
             return ResponseEntity.ok(orders);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
+            System.out.println("AdminOrderController: Error getting orders: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
         }
     }
 
@@ -56,5 +60,58 @@ public class AdminOrderController {
     @GetMapping("/health")
     public ResponseEntity<String> health() {
         return ResponseEntity.ok("Admin Order Management Service is running");
+    }
+    
+    @GetMapping("/test")
+    public ResponseEntity<String> test() {
+        return ResponseEntity.ok("Admin service test endpoint working");
+    }
+    
+    @PutMapping("/accept/{orderId}")
+    public ResponseEntity<Object> acceptOrder(@PathVariable String orderId) {
+        try {
+            Object result = orderManagementService.acceptOrder(orderId);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
+        }
+    }
+    
+    @DeleteMapping("/remove/{orderId}")
+    public ResponseEntity<Object> removeOrder(@PathVariable String orderId) {
+        try {
+            Object result = orderManagementService.removeOrder(orderId);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
+        }
+    }
+    
+    @DeleteMapping("/{orderId}")
+    public ResponseEntity<Object> deleteOrder(@PathVariable String orderId) {
+        try {
+            System.out.println("AdminOrderController: Deleting order: " + orderId);
+            Object result = orderManagementService.deleteOrder(orderId);
+            System.out.println("AdminOrderController: Successfully deleted order");
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            System.out.println("AdminOrderController: Error deleting order: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
+        }
+    }
+    
+    @PutMapping("/mark-delivered/{orderId}")
+    public ResponseEntity<Object> markOrderAsDelivered(@PathVariable String orderId) {
+        try {
+            System.out.println("AdminOrderController: Marking order as delivered: " + orderId);
+            Object result = orderManagementService.markOrderAsDelivered(orderId);
+            System.out.println("AdminOrderController: Successfully marked order as delivered");
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            System.out.println("AdminOrderController: Error marking order as delivered: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
+        }
     }
 }

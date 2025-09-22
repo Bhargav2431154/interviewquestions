@@ -78,18 +78,39 @@ export class TrackOrderComponent implements OnInit {
   }
 
   isStepCompleted(step: string): boolean {
-    const steps = ['pending', 'processing', 'completed'];
-    const currentIndex = steps.indexOf(this.trackingStatus);
-    const stepIndex = steps.indexOf(step);
-    return stepIndex <= currentIndex && this.trackingStatus !== 'cancelled';
+    const statusMap: { [key: string]: number } = {
+      'pending': 0, 'PENDING': 0,
+      'paid': 1, 'PAID': 1,
+      'confirmed': 1, 'CONFIRMED': 1,
+      'processing': 1, 'PROCESSING': 1,
+      'shipped': 2, 'SHIPPED': 2,
+      'delivered': 2, 'DELIVERED': 2,
+      'completed': 2, 'COMPLETED': 2
+    };
+    
+    const stepMap: { [key: string]: number } = {
+      'pending': 0,
+      'processing': 1,
+      'completed': 2
+    };
+    
+    const currentLevel = statusMap[this.trackingStatus] ?? -1;
+    const stepLevel = stepMap[step] ?? -1;
+    
+    return stepLevel <= currentLevel && !['cancelled', 'CANCELLED', 'failed', 'FAILED'].includes(this.trackingStatus);
   }
 
   getStatusMessage(): string {
-    switch (this.trackingStatus) {
-      case 'pending': return 'Order placed and waiting for confirmation';
-      case 'processing': return 'Order confirmed and being prepared';
-      case 'completed': return 'Order delivered successfully';
-      case 'cancelled': return 'Order has been cancelled';
+    switch (this.trackingStatus?.toUpperCase()) {
+      case 'PENDING': return 'Order placed and waiting for confirmation';
+      case 'PAID': return 'Payment confirmed, order will be processed soon';
+      case 'CONFIRMED': return 'Order confirmed and accepted';
+      case 'PROCESSING': return 'Order is being prepared for shipment';
+      case 'SHIPPED': return 'Order has been shipped and is on the way';
+      case 'DELIVERED': return 'Order delivered successfully';
+      case 'COMPLETED': return 'Order completed successfully';
+      case 'CANCELLED': return 'Order has been cancelled';
+      case 'FAILED': return 'Order processing failed';
       default: return 'Order status unknown';
     }
   }
